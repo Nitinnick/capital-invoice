@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capital HVAC Solutions — Invoice Creator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Studio Action Bar (hidden when printing) -->
+  <header class="topbar no-print">
+    <div class="topbar-brand">
+      <div class="brand-badge" id="topbarLogo"></div>
+      <div>
+        <div class="brand-title">Capital HVAC Solutions</div>
+        <div class="brand-subtitle">Invoice Creator &amp; Exporter</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="save-indicator" id="saveStatus" title="Changes auto-save to this browser">
+        <span class="dot"></span> Ready
+      </span>
+      <button type="button" class="btn btn-ghost" id="btnNew" title="Start a blank invoice with the next invoice number">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        New
+      </button>
+      <button type="button" class="btn btn-ghost" id="btnSaveHistory" title="Save current invoice to History (Ctrl+S)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save
+      </button>
+      <button type="button" class="btn btn-ghost" id="btnHistory" title="Open saved invoices history">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        History <span class="badge-count" id="historyCount">0</span>
+      </button>
+
+      <div class="topbar-divider"></div>
+
+      <button type="button" class="btn btn-secondary" id="btnPrint" title="Print invoice or choose Save as PDF (Ctrl+P)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print
+      </button>
+      <button type="button" class="btn btn-primary" id="btnExportPdf" title="Download high-resolution PDF file">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+        Save PDF
+      </button>
+      <button type="button" class="btn btn-accent" id="btnExportJpg" title="Download high-resolution JPG image">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Save JPG
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Editor Sidebar (hidden when printing) -->
+    <aside class="editor-panel no-print">
+      <nav class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="job">Customer</button>
+        <button type="button" class="tab-btn" data-tab="equipment">Units</button>
+        <button type="button" class="tab-btn" data-tab="billing">Billing</button>
+        <button type="button" class="tab-btn" data-tab="signatures">Sign</button>
+        <button type="button" class="tab-btn" data-tab="settings">Setup</button>
+      </nav>
+
+      <div class="editor-scroll">
+        <!-- TAB 1: Customer & Job -->
+        <section class="tab-pane active" id="tab-job">
+          <div class="section-card">
+            <h3 class="section-title">Invoice Info</h3>
+            <div class="grid-2">
+              <label class="field">
+                <span>Invoice No.</span>
+                <input type="text" id="invoiceNo" placeholder="1001" />
+              </label>
+              <label class="field">
+                <span>Date of Service</span>
+                <input type="date" id="dateOfService" />
+              </label>
+            </div>
+            <div class="grid-2">
+              <label class="field">
+                <span>Technician</span>
+                <input type="text" id="technician" placeholder="Harry" />
+              </label>
+              <label class="field">
+                <span>Status (History only)</span>
+                <select id="status">
+                  <option value="Draft">Draft</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Partial">Partial Payment</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Customer Details</h3>
+            <label class="field">
+              <span>Customer Name</span>
+              <input type="text" id="customerName" placeholder="John Smith" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Cell Phone</span>
+                <input type="tel" id="cellPhone" placeholder="(703) 555-0199" />
+              </label>
+              <label class="field">
+                <span>Email</span>
+                <input type="email" id="email" placeholder="customer@email.com" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Address</span>
+              <textarea id="address" rows="2" placeholder="123 Main St, Fairfax, VA 22030"></textarea>
+            </label>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Service Details</h3>
+            <label class="field">
+              <span>Nature of Service Requested</span>
+              <textarea id="natureOfService" rows="2" placeholder="AC not cooling, furnace making noise, washer leak..."></textarea>
+            </label>
+            <label class="field">
+              <span>Service Performed</span>
+              <textarea id="servicePerformed" rows="6" placeholder="Describe diagnosis, repairs performed, parts replaced, testing..."></textarea>
+            </label>
+            <label class="field">
+              <span>Additional Notes / Parts (left blank box, optional)</span>
+              <textarea id="extraNotes" rows="2" placeholder="Optional warranty note, part numbers, or leave blank"></textarea>
+            </label>
+          </div>
+        </section>
+
+        <!-- TAB 2: Equipment -->
+        <section class="tab-pane" id="tab-equipment">
+          <div class="section-card">
+            <h3 class="section-title">Appliance #1</h3>
+            <label class="field">
+              <span>Type &amp; Brand Name</span>
+              <input type="text" id="app1Type" placeholder="e.g. Samsung Refrigerator" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Model No.</span>
+                <input type="text" id="app1Model" placeholder="RF28R7351SR" />
+              </label>
+              <label class="field">
+                <span>Serial / Mfg. No.</span>
+                <input type="text" id="app1Serial" placeholder="SN12345678" />
+              </label>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Appliance #2</h3>
+            <label class="field">
+              <span>Type &amp; Brand Name</span>
+              <input type="text" id="app2Type" placeholder="e.g. LG Washer" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Model No.</span>
+                <input type="text" id="app2Model" />
+              </label>
+              <label class="field">
+                <span>Serial / Mfg. No.</span>
+                <input type="text" id="app2Serial" />
+              </label>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">HVAC Unit #3</h3>
+            <label class="field">
+              <span>Type &amp; Brand Name</span>
+              <input type="text" id="hvac3Type" placeholder="e.g. Carrier Central AC" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Model No.</span>
+                <input type="text" id="hvac3Model" />
+              </label>
+              <label class="field">
+                <span>Serial / Mfg. No.</span>
+                <input type="text" id="hvac3Serial" />
+              </label>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">HVAC Unit #4</h3>
+            <label class="field">
+              <span>Type &amp; Brand Name</span>
+              <input type="text" id="hvac4Type" placeholder="e.g. Trane Gas Furnace" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Model No.</span>
+                <input type="text" id="hvac4Model" />
+              </label>
+              <label class="field">
+                <span>Serial / Mfg. No.</span>
+                <input type="text" id="hvac4Serial" />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Billing & Terms -->
+        <section class="tab-pane" id="tab-billing">
+          <div class="section-card">
+            <h3 class="section-title">Charges &amp; Totals</h3>
+            <div class="grid-2">
+              <label class="field">
+                <span>Diagnosis / Estimate ($)</span>
+                <input type="number" step="0.01" min="0" id="diagnosisAmount" placeholder="0.00" />
+              </label>
+              <label class="field">
+                <span>Service Call ($)</span>
+                <input type="number" step="0.01" min="0" id="serviceCallAmount" placeholder="0.00" value="0.00" />
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="overrideSubtotal" />
+                <span>Override Sub-Total manually (for parts + labor)</span>
+              </label>
+            </div>
+            <label class="field" id="manualSubtotalWrap" hidden>
+              <span>Manual Sub-Total ($)</span>
+              <input type="number" step="0.01" min="0" id="manualSubtotal" placeholder="0.00" />
+            </label>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Tax Mode</span>
+                <select id="taxMode">
+                  <option value="percent">Percent (%)</option>
+                  <option value="amount">Flat Amount ($)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span id="taxValueLabel">Tax Rate (%)</span>
+                <input type="number" step="0.01" min="0" id="taxValue" placeholder="0" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Deposit ($)</span>
+              <input type="number" step="0.01" min="0" id="depositAmount" placeholder="0.00" />
+            </label>
+
+            <div class="summary-box">
+              <div class="summary-row"><span>Sub-Total</span><strong id="sumSubtotal">$0.00</strong></div>
+              <div class="summary-row"><span>Tax</span><strong id="sumTax">$0.00</strong></div>
+              <div class="summary-row summary-total"><span>Total</span><strong id="sumTotal">$0.00</strong></div>
+              <div class="summary-row"><span>Deposit</span><strong id="sumDeposit">$0.00</strong></div>
+              <div class="summary-row summary-due"><span>Pay This Amount</span><strong id="sumDue">$0.00</strong></div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Authorization Estimate Line</h3>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="syncAuthEstimate" checked />
+              <span>Auto-fill from Diagnosis / Estimate amount</span>
+            </label>
+            <label class="field" style="margin-top:8px;">
+              <span>Estimate in Authorization Box ($)</span>
+              <input type="text" id="authEstimateText" placeholder="Leave blank for underline" />
+            </label>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Payment Terms &amp; Info</h3>
+            <div class="terms-checks">
+              <label class="checkbox-inline"><input type="checkbox" id="termCash" /> CASH</label>
+              <label class="checkbox-inline"><input type="checkbox" id="termCheck" /> CHECK</label>
+              <label class="checkbox-inline"><input type="checkbox" id="termCc" /> CC</label>
+              <label class="checkbox-inline"><input type="checkbox" id="termOther" /> OTHER</label>
+            </div>
+            <label class="field" id="termOtherExplainWrap" style="margin-top:8px;" hidden>
+              <span>Other (Explain)</span>
+              <input type="text" id="termOtherExplain" placeholder="Zelle, Venmo, Net-15..." />
+            </label>
+            <label class="field" style="margin-top:10px;">
+              <span>Credit Card / Payment Info</span>
+              <textarea id="paymentInfo" rows="3" placeholder="Optional reference, last 4 digits, check #, transaction ID..."></textarea>
+            </label>
+            <div class="hint-note">
+              For security, avoid saving full card numbers or CVV codes. When saving to History, this box can be excluded automatically in Setup.
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Signatures -->
+        <section class="tab-pane" id="tab-signatures">
+          <div class="section-card">
+            <div class="section-header-row">
+              <h3 class="section-title">Authorization to Repair Signature</h3>
+              <button type="button" class="btn-link" id="btnClearAuthSig">Clear</button>
+            </div>
+            <p class="helper-text">Draw with mouse or finger, or type a name below. Leave empty to sign on paper after printing.</p>
+            <div class="sig-pad-wrap">
+              <canvas id="authSigPad" width="360" height="100"></canvas>
+            </div>
+            <label class="field" style="margin-top:8px;">
+              <span>Or Type Signature Name</span>
+              <input type="text" id="authSigTyped" placeholder="Customer Name" />
+            </label>
+          </div>
+
+          <div class="section-card">
+            <div class="section-header-row">
+              <h3 class="section-title">Completion of Work Signature</h3>
+              <button type="button" class="btn-link" id="btnClearCompSig">Clear</button>
+            </div>
+            <p class="helper-text">Customer signature confirming completion and satisfactory performance.</p>
+            <div class="sig-pad-wrap">
+              <canvas id="compSigPad" width="360" height="100"></canvas>
+            </div>
+            <label class="field" style="margin-top:8px;">
+              <span>Or Type Signature Name</span>
+              <input type="text" id="compSigTyped" placeholder="Customer Name" />
+            </label>
+          </div>
+        </section>
+
+        <!-- TAB 5: Company Setup & Defaults -->
+        <section class="tab-pane" id="tab-settings">
+          <div class="section-card">
+            <h3 class="section-title">Company Header</h3>
+            <label class="field">
+              <span>Company Name</span>
+              <input type="text" id="cfgCompanyName" />
+            </label>
+            <label class="field">
+              <span>Services Line</span>
+              <input type="text" id="cfgServicesLine" />
+            </label>
+            <label class="field">
+              <span>Service Area &amp; Phones</span>
+              <input type="text" id="cfgContactLine" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Website</span>
+                <input type="text" id="cfgWebsite" />
+              </label>
+              <label class="field">
+                <span>Email</span>
+                <input type="text" id="cfgEmail" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Footer Right Text</span>
+              <input type="text" id="cfgFooterRight" />
+            </label>
+            <label class="field">
+              <span>Footer Left Text</span>
+              <input type="text" id="cfgFooterLeft" />
+            </label>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Invoice Defaults</h3>
+            <div class="grid-2">
+              <label class="field">
+                <span>Default Technician</span>
+                <input type="text" id="cfgDefaultTech" />
+              </label>
+              <label class="field">
+                <span>Next Invoice No.</span>
+                <input type="number" min="1" id="cfgNextInvoiceNo" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Invoice Prefix (optional)</span>
+              <input type="text" id="cfgInvoicePrefix" placeholder="e.g. INV-" />
+            </label>
+            <label class="checkbox-inline" style="margin-top:6px;">
+              <input type="checkbox" id="cfgStripPaymentOnSave" checked />
+              <span>Don't save Credit Card / Payment Info in History</span>
+            </label>
+            <label class="checkbox-inline" style="margin-top:6px;">
+              <input type="checkbox" id="cfgShowLogo" checked />
+              <span>Show Capitol dome logo on invoice</span>
+            </label>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Legal / Policy Text</h3>
+            <label class="field">
+              <span>Authorization to Repair (after estimate sentence)</span>
+              <textarea id="cfgAuthText" rows="5"></textarea>
+            </label>
+            <label class="field">
+              <span>Limited Liability</span>
+              <textarea id="cfgLiabilityText" rows="4"></textarea>
+            </label>
+            <label class="field">
+              <span>Non-Hourly Rate Notice</span>
+              <textarea id="cfgHourlyNotice" rows="4"></textarea>
+            </label>
+          </div>
+
+          <div class="section-card">
+            <h3 class="section-title">Data Backup</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary-dark" id="btnSaveSettings">Save Defaults</button>
+              <button type="button" class="btn btn-outline" id="btnResetSettings">Reset Original</button>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-outline" id="btnBackupExport">Export Backup JSON</button>
+              <label class="btn btn-outline file-label">
+                Import JSON
+                <input type="file" id="inputBackupImport" accept=".json,application/json" hidden />
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Right Live Preview Area -->
+    <section class="preview-stage">
+      <div class="preview-toolbar no-print">
+        <span class="preview-label">Live US Letter Preview (8.5 × 11 in)</span>
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" data-zoom="fit">Fit</button>
+          <button type="button" class="zoom-btn" data-zoom="0.75">75%</button>
+          <button type="button" class="zoom-btn" data-zoom="1">100%</button>
+          <button type="button" class="zoom-btn" data-zoom="1.2">120%</button>
+        </div>
+      </div>
+
+      <div class="preview-scroll" id="previewScroll">
+        <div class="preview-zoom-wrap" id="previewZoomWrap">
+          <!-- EXACT PRINTABLE CAPITAL HVAC SOLUTIONS INVOICE SHEET -->
+          <article class="invoice-sheet" id="invoiceSheet" aria-label="Printable Invoice">
+            <!-- Header -->
+            <div class="inv-header">
+              <div class="inv-logo" id="pvLogo"></div>
+              <div class="inv-header-center">
+                <h1 class="inv-company" id="pvCompanyName">Capital HVAC Solutions</h1>
+                <div class="inv-tagline" id="pvServicesLine">AIR CONDITIONING - HEATING - REFRIGERATION - APPLIANCES</div>
+                <div class="inv-contact" id="pvContactLine">Serving The Greater Washington DC Metropolitan Area (703) 646-0716, (703) 397-4604</div>
+                <div class="inv-contact" id="pvWebsite">capitalhvacsolutions.com</div>
+                <div class="inv-contact" id="pvEmail">capitalhvacsolutions@gmail.com</div>
+              </div>
+              <div class="inv-logo-spacer"></div>
+            </div>
+
+            <!-- Main Thick-Bordered Invoice Grid -->
+            <div class="inv-frame">
+              <!-- ROW 1: Customer Name | Cell Phone | Date of Service | Invoice No. -->
+              <div class="inv-row inv-row-top" data-jump="job">
+                <div class="inv-cell inv-cust-name">
+                  <div class="inv-label">CUSTOMER NAME</div>
+                  <div class="inv-val" id="pvCustomerName"></div>
+                </div>
+                <div class="inv-cell inv-cell-phone">
+                  <div class="inv-label">CELL PHONE</div>
+                  <div class="inv-val" id="pvCellPhone"></div>
+                </div>
+                <div class="inv-cell inv-date-col">
+                  <div class="inv-label center">DATE OF<br/>SERVICE</div>
+                  <div class="inv-val center" id="pvDateOfService"></div>
+                </div>
+                <div class="inv-cell inv-invno-col no-br">
+                  <div class="inv-label center">INVOICE NO.</div>
+                  <div class="inv-val center inv-val-bold" id="pvInvoiceNo"></div>
+                </div>
+              </div>
+
+              <!-- ROW 2: Two-column Main Body -->
+              <div class="inv-body-split">
+                <!-- Left Column (~62%) -->
+                <div class="inv-body-left">
+                  <div class="inv-cell inv-address-box" data-jump="job">
+                    <div class="inv-label">ADDRESS:-</div>
+                    <div class="inv-val inv-multiline" id="pvAddress"></div>
+                  </div>
+                  <div class="inv-cell inv-email-box" data-jump="job">
+                    <div class="inv-label-inline">EMAIL <span class="inv-val-inline" id="pvCustomerEmail"></span></div>
+                  </div>
+
+                  <!-- Appliances Table (1 & 2) -->
+                  <div class="inv-equip-grid" data-jump="equipment">
+                    <div class="inv-eq-row inv-eq-head">
+                      <div class="inv-eq-lbl">TYPE AND BRAND<br/>NAME OF APPLIANCE</div>
+                      <div class="inv-eq-val"><span class="inv-eq-num">1.</span><span id="pvApp1Type"></span></div>
+                      <div class="inv-eq-val no-br"><span class="inv-eq-num">2.</span><span id="pvApp2Type"></span></div>
+                    </div>
+                    <div class="inv-eq-row">
+                      <div class="inv-eq-lbl">MODEL NO.</div>
+                      <div class="inv-eq-val" id="pvApp1Model"></div>
+                      <div class="inv-eq-val no-br" id="pvApp2Model"></div>
+                    </div>
+                    <div class="inv-eq-row">
+                      <div class="inv-eq-lbl">SERIAL NO.<br/>MFG. NO.</div>
+                      <div class="inv-eq-val" id="pvApp1Serial"></div>
+                      <div class="inv-eq-val no-br" id="pvApp2Serial"></div>
+                    </div>
+
+                    <!-- HVAC Table (3 & 4) -->
+                    <div class="inv-eq-row inv-eq-head inv-eq-divider">
+                      <div class="inv-eq-lbl">TYPE AND BRAND<br/>NAME OF HVAC</div>
+                      <div class="inv-eq-val"><span class="inv-eq-num">3.</span><span id="pvHvac3Type"></span></div>
+                      <div class="inv-eq-val no-br"><span class="inv-eq-num">4.</span><span id="pvHvac4Type"></span></div>
+                    </div>
+                    <div class="inv-eq-row">
+                      <div class="inv-eq-lbl">MODEL NO.</div>
+                      <div class="inv-eq-val" id="pvHvac3Model"></div>
+                      <div class="inv-eq-val no-br" id="pvHvac4Model"></div>
+                    </div>
+                    <div class="inv-eq-row">
+                      <div class="inv-eq-lbl">SERIAL NO.<br/>MFG. NO.</div>
+                      <div class="inv-eq-val" id="pvHvac3Serial"></div>
+                      <div class="inv-eq-val no-br" id="pvHvac4Serial"></div>
+                    </div>
+                  </div>
+
+                  <!-- Nature of Service Requested -->
+                  <div class="inv-nature-row" data-jump="job">
+                    <div class="inv-nature-lbl">NATURE OF SERVICE<br/>REQUESTED</div>
+                    <div class="inv-nature-val inv-multiline" id="pvNatureOfService"></div>
+                  </div>
+
+                  <!-- Service Performed -->
+                  <div class="inv-service-box" data-jump="job">
+                    <div class="inv-label">Service Performed:</div>
+                    <div class="inv-val inv-multiline inv-service-text" id="pvServicePerformed"></div>
+                  </div>
+                </div>
+
+                <!-- Right Column (~38%) -->
+                <div class="inv-body-right" data-jump="signatures">
+                  <!-- Authorization to Repair -->
+                  <div class="inv-legal-title">AUTHORIZATION TO REPAIR</div>
+                  <div class="inv-legal-body inv-auth-body">
+                    <p id="pvAuthParagraph"></p>
+                    <div class="inv-sig-block">
+                      <div class="inv-sig-x">X</div>
+                      <div class="inv-sig-slot">
+                        <img id="pvAuthSigImg" class="inv-sig-img" alt="Authorization signature" hidden />
+                        <span id="pvAuthSigTyped" class="inv-sig-typed" hidden></span>
+                      </div>
+                    </div>
+                    <div class="inv-sig-caption">CUSTOMER SIGNATURE</div>
+                  </div>
+
+                  <!-- Limited Liability -->
+                  <div class="inv-legal-title inv-bt">LIMITED LIABILITY</div>
+                  <div class="inv-legal-body inv-liability-body">
+                    <p id="pvLiabilityParagraph"></p>
+                    <div class="inv-sig-block">
+                      <div class="inv-sig-x">X</div>
+                      <div class="inv-sig-slot">
+                        <img id="pvCompSigImg" class="inv-sig-img" alt="Completion signature" hidden />
+                        <span id="pvCompSigTyped" class="inv-sig-typed" hidden></span>
+                      </div>
+                    </div>
+                    <div class="inv-sig-caption">CUSTOMER SIGNATURE<br/>AT COMPLETION OF WORK</div>
+                  </div>
+
+                  <!-- Acknowledgement -->
+                  <div class="inv-ack-box">
+                    I hereby acknowledge proper functioning &amp; satisfactory performance at completion of repairs.
+                  </div>
+                </div>
+              </div>
+
+              <!-- ROW 3: Non-Hourly Rate Statement Band -->
+              <div class="inv-notice-row">
+                <div class="inv-notice-left" data-jump="job">
+                  <div class="inv-extra-notes inv-multiline" id="pvExtraNotes"></div>
+                </div>
+                <div class="inv-notice-right" id="pvHourlyNotice"></div>
+              </div>
+
+              <!-- ROW 4: Payment / Terms / Technician | Totals -->
+              <div class="inv-bottom-split" data-jump="billing">
+                <div class="inv-bottom-left">
+                  <div class="inv-payment-info-box">
+                    <div class="inv-small-label">Credit Card / Payment Info</div>
+                    <div class="inv-val inv-multiline inv-payment-text" id="pvPaymentInfo"></div>
+                  </div>
+                  <div class="inv-terms-box">
+                    <div class="inv-label">TERMS</div>
+                    <div class="inv-terms-row">
+                      <div class="inv-term-item"><span class="inv-chk" id="pvChkCash"></span><span>CASH</span></div>
+                      <div class="inv-term-item"><span class="inv-chk" id="pvChkCheck"></span><span>CHECK</span></div>
+                      <div class="inv-term-item"><span class="inv-chk" id="pvChkCc"></span><span>CC</span></div>
+                      <div class="inv-term-item inv-term-other"><span class="inv-chk" id="pvChkOther"></span><span>OTHER (EXPLAIN)<span id="pvOtherExplain"></span></span></div>
+                    </div>
+                  </div>
+                  <div class="inv-tech-box">
+                    <span class="inv-label">TECHNICIAN:</span>
+                    <span class="inv-tech-val" id="pvTechnician">Harry</span>
+                  </div>
+                </div>
+
+                <div class="inv-bottom-right">
+                  <div class="inv-tot-row inv-tot-tall">
+                    <div class="inv-tot-lbl center">DIAGNOSIS/<br/>ESTIMATE</div>
+                    <div class="inv-tot-arrow"></div>
+                    <div class="inv-tot-val" id="pvDiagnosis"></div>
+                  </div>
+                  <div class="inv-tot-row">
+                    <div class="inv-tot-lbl">SERVICE CALL</div>
+                    <div class="inv-tot-val" id="pvServiceCall">$0.00</div>
+                  </div>
+                  <div class="inv-tot-row">
+                    <div class="inv-tot-lbl">SUB-TOTAL</div>
+                    <div class="inv-tot-val" id="pvSubtotal">$0.00</div>
+                  </div>
+                  <div class="inv-tot-row">
+                    <div class="inv-tot-lbl" id="pvTaxLabel">TAX</div>
+                    <div class="inv-tot-val" id="pvTax"></div>
+                  </div>
+                  <div class="inv-tot-row inv-tot-strong">
+                    <div class="inv-tot-lbl">TOTAL</div>
+                    <div class="inv-tot-val" id="pvTotal">$0.00</div>
+                  </div>
+                  <div class="inv-tot-row inv-tot-deposit">
+                    <div class="inv-tot-lbl center">DEPOSIT</div>
+                    <div class="inv-tot-arrow"></div>
+                    <div class="inv-tot-val" id="pvDeposit"></div>
+                  </div>
+                  <div class="inv-tot-row inv-tot-pay">
+                    <div class="inv-tot-lbl center">PAY THIS<br/>AMOUNT</div>
+                    <div class="inv-tot-arrow"></div>
+                    <div class="inv-tot-val inv-tot-pay-val" id="pvPayThisAmount">$0.00</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ROW 5: Footer Bar -->
+              <div class="inv-footer-bar">
+                <div class="inv-footer-left" id="pvFooterLeft">WE APPRECIATE YOUR BUSINESS</div>
+                <div class="inv-footer-right" id="pvFooterRight">$35 CHARGE FOR RETURNED CHECKS</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- History Drawer / Modal -->
+  <div class="modal-backdrop no-print" id="historyModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="historyModalTitle">Saved Invoices</h2>
+          <p class="modal-subtitle">Stored locally in your browser. Export JSON backup in Setup anytime.</p>
+        </div>
+        <button type="button" class="btn-icon" id="btnCloseHistory" aria-label="Close history">✕</button>
+      </div>
+      <div class="modal-toolbar">
+        <input type="search" id="historySearch" placeholder="Search customer, invoice #, phone, or date..." />
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container no-print" id="toastContainer"></div>
+
+  <script src="logo.js"></script>
+  <script src="exporter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
